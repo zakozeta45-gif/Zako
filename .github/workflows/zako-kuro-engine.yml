@@ -1,0 +1,74 @@
+name: Build ZAKO KURO ENGINE ARM64
+
+on:
+  push:
+    branches: [zako-kuro-engine]
+    paths:
+      - 'ZAKO-KURO-ENGINE/**'
+      - '.github/workflows/zako-kuro-engine.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Android SDK and Ninja
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install "ndk;27.2.12479018" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Fetch and verify pinned dependencies
+        run: |
+          mkdir -p ZAKO-KURO-ENGINE/third_party
+          git clone --depth 1 --branch v1.93.1 https://github.com/ocornut/imgui.git ZAKO-KURO-ENGINE/third_party/imgui
+          git clone --depth 1 --branch v5.4.9 https://github.com/lua/lua.git ZAKO-KURO-ENGINE/third_party/lua
+          test "$(git -C ZAKO-KURO-ENGINE/third_party/imgui rev-parse HEAD)" = "1ddd7ee13d12cf2663ca175141e38398fab39711"
+          test "$(git -C ZAKO-KURO-ENGINE/third_party/lua rev-parse HEAD)" = "312b9efaa1061c2c4cad08554dbc1351c3270eef"
+
+      - name: Configure ARM64
+        run: |
+          cmake -S ZAKO-KURO-ENGINE -B build-android -G Ninja             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"             -DANDROID_ABI=arm64-v8a             -DANDROID_PLATFORM=android-23             -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile and validate shared library
+        run: |
+          cmake --build build-android --parallel 2
+          mkdir -p dist/arm64-v8a
+          cp build-android/libzako_kuro_engine.so dist/arm64-v8a/
+          NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$NDK_BIN/llvm-readelf" -h dist/arm64-v8a/libzako_kuro_engine.so | tee dist/ELF_HEADER.txt
+          grep -q 'AArch64' dist/ELF_HEADER.txt
+          "$NDK_BIN/llvm-nm" -D --defined-only dist/arm64-v8a/libzako_kuro_engine.so > dist/EXPORTED_SYMBOLS.txt
+          for sym in zke_initialize zke_render_frame zke_touch_event zke_execute_lua zke_last_error zke_shutdown; do
+            grep -q "$sym" dist/EXPORTED_SYMBOLS.txt
+          done
+          cp ZAKO-KURO-ENGINE/third_party/imgui/LICENSE.txt dist/IMGUI_LICENSE.txt
+          printf 'Lua 5.4.9 is distributed under the MIT license. Copyright (c) 1994-2025 Lua.org, PUC-Rio. See https://www.lua.org/license.html\n' > dist/LUA_LICENSE_NOTICE.txt
+          printf 'ABI=arm64-v8a\nNDK=27.2.12479018\nAPI=23\nImGui=v1.93.1 (1ddd7ee13d12cf2663ca175141e38398fab39711)\nLua=v5.4.9 (312b9efaa1061c2c4cad08554dbc1351c3270eef)\n' > dist/BUILD_INFO.txt
+          sha256sum dist/arm64-v8a/libzako_kuro_engine.so | tee dist/SHA256SUMS.txt
+
+      - name: Upload Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZAKO-KURO-ENGINE-ARM64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish downloadable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="zke-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG"             dist/arm64-v8a/libzako_kuro_engine.so             dist/SHA256SUMS.txt dist/BUILD_INFO.txt             dist/IMGUI_LICENSE.txt dist/LUA_LICENSE_NOTICE.txt             --repo "${GITHUB_REPOSITORY}"             --target "${GITHUB_SHA}"             --title "ZAKO KURO ENGINE ARM64 build ${GITHUB_RUN_NUMBER}"             --notes "Automated ARM64 Android shared-library build. ABI: arm64-v8a. API level: 23. This is a native library, not an APK; a compatible GLES3/EGL host is required."
