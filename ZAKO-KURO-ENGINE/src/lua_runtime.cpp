@@ -1,6 +1,4 @@
 #include "internal.hpp"
-#include "lauxlib.h"
-#include "lualib.h"
 #include <cstdlib>
 #include <cstring>
 namespace {
