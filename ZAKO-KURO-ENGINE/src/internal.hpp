@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <mutex>
-#include "lua.h"
+extern "C" {\n#include "lua.h"\n#include "lauxlib.h"\n#include "lualib.h"\n}
 namespace zke {
 struct State {
     bool initialized = false;
