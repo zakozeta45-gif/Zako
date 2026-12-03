@@ -25,3 +25,6 @@ print("sum:", total)
 ```
 
 The 4 MiB allocator cap is not a complete hostile-code sandbox; this starter has no instruction/time quota. Runtime integration and device testing remain required.
+
+
+CI branch setup: automated workflow enabled on `zako-kuro-engine`.
