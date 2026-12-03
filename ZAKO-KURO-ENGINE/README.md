@@ -30,3 +30,5 @@ The 4 MiB allocator cap is not a complete hostile-code sandbox; this starter has
 CI branch setup: automated workflow enabled on `zako-kuro-engine`.
 
 Build pipeline updated: Android SDK setup uses supported platform-tools package only.
+
+CI setup simplified to use runner CMake/Ninja and install only the pinned NDK.
