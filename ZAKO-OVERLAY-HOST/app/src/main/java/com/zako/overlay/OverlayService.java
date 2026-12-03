@@ -19,7 +19,7 @@ public class OverlayService extends Service {
  private void showPanel(){if(panel!=null)return;LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(14),dp(12),dp(14),dp(12));card.setBackground(bg(0xf0121926,0xff35d6ff));
   TextView title=label("ZAKO KURO ENGINE",19,Color.WHITE);title.setTypeface(Typeface.DEFAULT_BOLD);card.addView(title,new LinearLayout.LayoutParams(-1,dp(38)));
   TextView status=label("INITIALIZING NATIVE SURFACE…",11,0xffa9bdd3);card.addView(status,new LinearLayout.LayoutParams(-1,dp(26)));
-  surfaceView=new SurfaceView(this);surfaceView.setZOrderOnTop(true);surfaceView.getHolder().setFormat(PixelFormat.TRANSLUCENT);card.addView(surfaceView,new LinearLayout.LayoutParams(-1,dp(250)));
+  surfaceView=new SurfaceView(this);surfaceView.setZOrderMediaOverlay(true);surfaceView.getHolder().setFormat(PixelFormat.TRANSLUCENT);card.addView(surfaceView,new LinearLayout.LayoutParams(-1,dp(250)));
   TextView footer=label("DRAG Z TO MOVE  •  TAP TO TOGGLE",10,0xff7ddfff);card.addView(footer,new LinearLayout.LayoutParams(-1,dp(28)));
   TextView close=label("CLOSE",13,0xffb7ff35);close.setGravity(Gravity.CENTER);close.setBackground(bg(0xff26364a,0));card.addView(close,new LinearLayout.LayoutParams(-1,dp(38)));close.setOnClickListener(v->hidePanel());
   panel=card;WindowManager.LayoutParams p=new WindowManager.LayoutParams(dp(320),WindowManager.LayoutParams.WRAP_CONTENT,type(),WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);p.gravity=Gravity.CENTER;wm.addView(panel,p);
