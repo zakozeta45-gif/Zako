@@ -15,12 +15,10 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            ndk;27.2.12479018
-            cmake;3.22.1
-            build-tools;35.0.0
+          packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
+      - name: Install NDK and CMake
+        run: yes | sdkmanager 'ndk;27.2.12479018' 'cmake;3.22.1' 'build-tools;35.0.0'
       - name: Fetch engine release
         run: |
           mkdir -p ZAKO-OVERLAY-HOST/app/src/main/jniLibs/arm64-v8a
