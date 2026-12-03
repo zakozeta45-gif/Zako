@@ -1,0 +1,31 @@
+name: Build ZAKO KURO Overlay APK
+on:
+  push:
+    branches: [zako-kuro-engine]
+    paths: ['ZAKO-OVERLAY-HOST/**','.github/workflows/zako-overlay-host.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: android-actions/setup-android@v3
+        with: {packages: 'platform-tools;ndk;cmake;build-tools;35.0.0'}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fetch engine release
+        run: |
+          mkdir -p ZAKO-OVERLAY-HOST/app/src/main/jniLibs/arm64-v8a
+          curl -fL https://github.com/zakozeta45-gif/Zako/releases/download/zke-build-17/libzako_kuro_engine.so -o ZAKO-OVERLAY-HOST/app/src/main/jniLibs/arm64-v8a/libzako_kuro_engine.so
+          file ZAKO-OVERLAY-HOST/app/src/main/jniLibs/arm64-v8a/libzako_kuro_engine.so
+      - name: Build APK
+        run: gradle -p ZAKO-OVERLAY-HOST :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZAKO-KURO-OVERLAY-APK
+          path: ZAKO-OVERLAY-HOST/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
