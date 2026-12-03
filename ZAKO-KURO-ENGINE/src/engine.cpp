@@ -1,6 +1,5 @@
 #include "zke_api.h"
 #include "internal.hpp"
-#include "lauxlib.h"
 #include "imgui.h"
 #include "backends/imgui_impl_opengl3.h"
 #include <GLES3/gl3.h>
