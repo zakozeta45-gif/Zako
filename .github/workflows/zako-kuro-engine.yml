@@ -51,7 +51,7 @@ jobs:
           "$NDK_BIN/llvm-readelf" -h dist/arm64-v8a/libzako_kuro_engine.so | tee dist/ELF_HEADER.txt
           grep -q 'AArch64' dist/ELF_HEADER.txt
           "$NDK_BIN/llvm-nm" -D --defined-only dist/arm64-v8a/libzako_kuro_engine.so > dist/EXPORTED_SYMBOLS.txt
-          for sym in zke_initialize zke_render_frame zke_touch_event zke_execute_lua zke_last_error zke_shutdown; do
+          for sym in zke_initialize zke_render_frame zke_touch_event zke_attach_surface zke_render_surface zke_surface_touch zke_detach_surface zke_execute_lua zke_last_error zke_shutdown; do
             grep -q "$sym" dist/EXPORTED_SYMBOLS.txt
           done
           cp ZAKO-KURO-ENGINE/third_party/imgui/LICENSE.txt dist/IMGUI_LICENSE.txt
@@ -72,4 +72,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="zke-build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG"             dist/arm64-v8a/libzako_kuro_engine.so             dist/SHA256SUMS.txt dist/BUILD_INFO.txt             dist/IMGUI_LICENSE.txt dist/LUA_LICENSE_NOTICE.txt             --repo "${GITHUB_REPOSITORY}"             --target "${GITHUB_SHA}"             --title "ZAKO KURO ENGINE ARM64 build ${GITHUB_RUN_NUMBER}"             --notes "Automated ARM64 Android shared-library build. ABI: arm64-v8a. API level: 23. This is a native library, not an APK; a compatible GLES3/EGL host is required."
+          gh release create "$TAG"             dist/arm64-v8a/libzako_kuro_engine.so             dist/SHA256SUMS.txt dist/BUILD_INFO.txt             dist/IMGUI_LICENSE.txt dist/LUA_LICENSE_NOTICE.txt             --repo "${GITHUB_REPOSITORY}"             --target "${GITHUB_SHA}"             --title "ZAKO KURO ENGINE ARM64 build ${GITHUB_RUN_NUMBER}"             --notes "Automated ARM64 Android shared-library build. ABI: arm64-v8a. API level: 23. This is a native library, not an APK. Includes a native Android Surface/EGL renderer; the Android host must provide a SurfaceView/Surface, overlay permission/window, lifecycle and a dedicated GL thread."
