@@ -2,6 +2,7 @@
 #include <android/native_window_jni.h>
 #include <android/native_window.h>
 #include <EGL/egl.h>
+#include <EGL/eglext.h>
 #include <GLES3/gl3.h>
 #include <mutex>
 #include <algorithm>
@@ -29,48 +30,48 @@ void release_egl() {
     g.display = EGL_NO_DISPLAY;
     g.ready = false;
 }
+void release_all() {
+    release_egl();
+    if (g.window) { ANativeWindow_release(g.window); g.window = nullptr; }
+    g.width = g.height = 0;
+}
 }
 
 extern "C" int32_t zke_attach_surface(JNIEnv* env, jobject java_surface) {
     if (!env || !java_surface) return 0;
     std::lock_guard<std::mutex> lock(g.mutex);
-    release_egl();
-    if (g.window) { ANativeWindow_release(g.window); g.window = nullptr; }
+    release_all();
     g.window = ANativeWindow_fromSurface(env, java_surface);
     if (!g.window) return 0;
 
     g.display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
-    if (g.display == EGL_NO_DISPLAY) goto fail;
-    if (!eglInitialize(g.display, nullptr, nullptr)) goto fail;
+    if (g.display == EGL_NO_DISPLAY || !eglInitialize(g.display, nullptr, nullptr)) {
+        release_all(); return 0;
+    }
 
     const EGLint attrs[] = {
-        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+        EGL_RENDERABLE_TYPE, 0x0040, /* EGL_OPENGL_ES3_BIT */
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
         EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
         EGL_NONE
     };
     EGLConfig config = nullptr;
     EGLint count = 0;
-    if (!eglChooseConfig(g.display, attrs, &config, 1, &count) || count < 1) goto fail;
-
+    if (!eglChooseConfig(g.display, attrs, &config, 1, &count) || count < 1) {
+        release_all(); return 0;
+    }
     const EGLint ctx_attrs[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
     g.context = eglCreateContext(g.display, config, EGL_NO_CONTEXT, ctx_attrs);
-    if (g.context == EGL_NO_CONTEXT) goto fail;
-
+    if (g.context == EGL_NO_CONTEXT) { release_all(); return 0; }
     g.surface = eglCreateWindowSurface(g.display, config, g.window, nullptr);
-    if (g.surface == EGL_NO_SURFACE) goto fail;
-    if (!eglMakeCurrent(g.display, g.surface, g.surface, g.context)) goto fail;
-
+    if (g.surface == EGL_NO_SURFACE || !eglMakeCurrent(g.display, g.surface, g.surface, g.context)) {
+        release_all(); return 0;
+    }
     eglQuerySurface(g.display, g.surface, EGL_WIDTH, &g.width);
     eglQuerySurface(g.display, g.surface, EGL_HEIGHT, &g.height);
-    if (!zke_initialize()) goto fail;
+    if (!zke_initialize()) { release_all(); return 0; }
     g.ready = true;
     return 1;
-
-fail:
-    release_egl();
-    if (g.window) { ANativeWindow_release(g.window); g.window = nullptr; }
-    return 0;
 }
 
 extern "C" void zke_render_surface(float delta_seconds) {
@@ -93,7 +94,5 @@ extern "C" void zke_surface_touch(float x, float y, int32_t action, int32_t poin
 extern "C" void zke_detach_surface(void) {
     std::lock_guard<std::mutex> lock(g.mutex);
     if (g.ready) zke_shutdown();
-    release_egl();
-    if (g.window) { ANativeWindow_release(g.window); g.window = nullptr; }
-    g.width = g.height = 0;
+    release_all();
 }
