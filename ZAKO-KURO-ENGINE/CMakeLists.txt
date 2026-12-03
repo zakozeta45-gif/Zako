@@ -16,7 +16,7 @@ if(NOT EXISTS "${IMGUI_DIR}/imgui.cpp" OR NOT EXISTS "${LUA_DIR}/lua.h")
   message(FATAL_ERROR "Pinned third_party sources are missing.")
 endif()
 add_library(zako_kuro_engine SHARED
-  src/engine.cpp src/ui.cpp src/lua_runtime.cpp
+  src/engine.cpp src/ui.cpp src/lua_runtime.cpp src/android_surface.cpp
   ${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_draw.cpp
   ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp
   ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
