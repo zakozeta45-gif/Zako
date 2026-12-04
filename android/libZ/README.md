@@ -1,27 +1,36 @@
 # ZAKO libZ — native shared library only
 
-Version: 0.2.0  
-Output: `libZ.so`  
-ABI: `arm64-v8a`  
-Minimum Android API: 23
+**Version:** 0.3.0  
+**Output:** `libZ.so`  
+**ABI:** `arm64-v8a`  
+**Minimum Android API:** 23  
+**Native API version:** 1
 
-## Build from GitHub
-The workflow **Build ZAKO libZ (SO only)** builds the native C++ target directly with Android NDK/CMake. It does not run Gradle, build an APK, or upload an APK.
+## Project identity
+Official ZAKO libZ assets are in [branding/](branding/): [vector icon](branding/zako-libz-icon.svg), [horizontal logo](branding/zako-logo.svg), and [brand guide](branding/BRAND.md). The palette is midnight navy, chrome, electric cyan, blue, and violet.
 
-It runs on pushes affecting the native source/workflow on branch `android/libz-v0.1`, or manually from the GitHub Actions tab. The artifact is named `ZAKO-libZ-v0.2.0-arm64-SO-only`.
+## Build and verification
+The GitHub Actions workflow **Build and test ZAKO libZ** runs native host smoke tests and independently cross-compiles the ARM64 Android shared library with NDK r27. It does not package an APK. The downloadable artifact is `ZAKO-libZ-v0.3.0-arm64-SO-only`.
 
-## Public native API
-Include `zako_api.h` in an authorized native host or test harness:
-- `ZAKO_GetVersion()`
-- `ZAKO_GetBuildInfo()`
-- `ZAKO_GetCapabilities()`
-- `ZAKO_HealthCheck()`
+## Public C API
+Include `zako_api.h` in an application or test harness that you own or are authorized to modify:
+- `ZAKO_GetVersion()` — library version.
+- `ZAKO_GetBuildInfo()` — platform and ABI string.
+- `ZAKO_GetApiVersion()` — public API compatibility version.
+- `ZAKO_GetCapabilities()` — supported read-only API flags.
+- `ZAKO_HealthCheck()` — basic library health check.
+- `ZAKO_GetRuntimeInfo(...)` — bounded runtime information structure.
+- `ZAKO_RunSelfTest()` — checks exported metadata and API consistency.
 
-These functions expose read-only build metadata and a basic health check. This version does not implement an in-game overlay, ImGui renderer, process injection, memory editing, anti-cheat bypass, or game-state modification. A shared library alone cannot display a floating Android UI; that requires a host application's supported UI/overlay component and explicit integration.
+All current functions are read-only. The library does not inspect or modify other processes, change game state, bypass app protections, or inject into third-party apps. A shared library alone does not create an Android floating interface; any UI must be implemented by an authorized host application through its supported UI mechanisms.
 
-## Output
-CMake writes the library to `app/src/main/cpp/build/libZ.so` when built locally from the repository root's corresponding native directory. GitHub Actions publishes only that `.so` file.
+## Local build and tests
+From this directory:
 
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-## Branding
-Official ZAKO libZ visual assets are in [branding/](branding/): the square crest icon and horizontal logo use the crowned metallic Z, wings, and electric cyan/blue/violet palette. See [BRAND.md](branding/BRAND.md) for usage guidance. These assets are separate from the native `libZ.so` build.
+For Android ARM64, configure with the Android NDK CMake toolchain, `ANDROID_ABI=arm64-v8a`, and `ANDROID_PLATFORM=android-23`. GitHub Actions publishes only `libZ.so`.
