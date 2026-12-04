@@ -1,23 +1,24 @@
-# ZAKO libZ Android — v0.1.0
+# ZAKO libZ — native library only
 
-This is a standalone Android project added separately from the existing PS4 HOST website.
+This directory is maintained separately from the existing ZAKO PS4 HOST website.
 
-## Included
-- Android launcher activity and overlay-permission flow.
-- Foreground overlay service with a movable Z bubble and a small control panel.
-- JNI bridge and native C++ shared library named `libZ.so`.
-- ARM64-only native build target (`arm64-v8a`).
-- GitHub Actions workflow to build a debug APK and publish the APK and native library as workflow artifacts.
+## Build output
+The GitHub Actions workflow builds and publishes **only**:
+- `libZ.so`
+- ABI: `arm64-v8a`
+- Android API baseline: `android-23`
 
-## Build
-Open this folder as an Android Gradle project, or run:
-`gradle assembleDebug`
+No APK is built, uploaded, or included in the release artifact.
 
-The resulting APK is under `app/build/outputs/apk/debug/`.
-The native library is under `app/build/intermediates/cxx/Debug/*/obj/arm64-v8a/libZ.so`.
+## CI build
+Push a change to `android/libZ/app/src/main/cpp/**` on branch `android/libz-v0.1`, or manually run the workflow named **Build ZAKO libZ (SO only)** from the GitHub Actions tab.
 
-## Test
-Install the debug APK on an Android device, open ZAKO libZ, grant "Display over other apps", then enable the floating panel. Drag the Z bubble to move it and tap it to open/close the panel.
+The artifact is named `ZAKO-libZ-v0.1.1-arm64-SO-only`.
+
+## Current native functionality
+The current C++ library is a minimal JNI smoke-test implementation that returns its version string. It is not yet the complete in-process overlay/ImGui interface.
+
+The existing Kotlin overlay prototype is Android application code and is not compiled into `libZ.so`. Loading this native library alone through a loader such as JSHook will therefore not create a floating icon or panel. Those native UI and loader-integration components must be implemented separately and tested only in an app/device environment you own or are authorized to assess.
 
 ## Scope
-The initial panel is a standalone UI and JNI smoke-test scaffold. It does not inject into third-party apps, bypass licensing or anti-cheat controls, or alter game state. Future diagnostics should be limited to apps and devices you own or are authorized to test.
+This project does not bypass licensing, anti-cheat, or app protections and does not alter third-party app/game state.
