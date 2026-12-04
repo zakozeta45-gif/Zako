@@ -1,0 +1,48 @@
+name: Build ZAKO libZ (SO only)
+on:
+  push:
+    branches: ["android/libz-v0.1"]
+    paths:
+      - "android/libZ/app/src/main/cpp/**"
+      - ".github/workflows/libz-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-so:
+    name: Build and verify ARM64 shared library
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install NDK and CMake
+        run: sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Configure ARM64
+        working-directory: android/libZ/app/src/main/cpp
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.0.12077973/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-23 \
+            -DCMAKE_BUILD_TYPE=Release
+      - name: Compile shared library
+        working-directory: android/libZ/app/src/main/cpp
+        run: cmake --build build --config Release --parallel 2
+      - name: Verify ELF and exported API
+        working-directory: android/libZ/app/src/main/cpp
+        run: |
+          test -s build/libZ.so
+          file build/libZ.so
+          readelf -h build/libZ.so | grep -E 'Class:|Machine:'
+          readelf -Ws build/libZ.so | grep -E 'ZAKO_GetVersion|ZAKO_GetBuildInfo|ZAKO_GetCapabilities|ZAKO_HealthCheck'
+      - name: Upload SO only
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZAKO-libZ-v0.2.0-arm64-SO-only
+          path: android/libZ/app/src/main/cpp/build/libZ.so
+          if-no-files-found: error
+          retention-days: 30
