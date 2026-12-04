@@ -1,24 +1,23 @@
-# ZAKO libZ — native library only
+# ZAKO libZ — native shared library only
 
-This directory is maintained separately from the existing ZAKO PS4 HOST website.
+Version: 0.2.0  
+Output: `libZ.so`  
+ABI: `arm64-v8a`  
+Minimum Android API: 23
 
-## Build output
-The GitHub Actions workflow builds and publishes **only**:
-- `libZ.so`
-- ABI: `arm64-v8a`
-- Android API baseline: `android-23`
+## Build from GitHub
+The workflow **Build ZAKO libZ (SO only)** builds the native C++ target directly with Android NDK/CMake. It does not run Gradle, build an APK, or upload an APK.
 
-No APK is built, uploaded, or included in the release artifact.
+It runs on pushes affecting the native source/workflow on branch `android/libz-v0.1`, or manually from the GitHub Actions tab. The artifact is named `ZAKO-libZ-v0.2.0-arm64-SO-only`.
 
-## CI build
-Push a change to `android/libZ/app/src/main/cpp/**` on branch `android/libz-v0.1`, or manually run the workflow named **Build ZAKO libZ (SO only)** from the GitHub Actions tab.
+## Public native API
+Include `zako_api.h` in an authorized native host or test harness:
+- `ZAKO_GetVersion()`
+- `ZAKO_GetBuildInfo()`
+- `ZAKO_GetCapabilities()`
+- `ZAKO_HealthCheck()`
 
-The artifact is named `ZAKO-libZ-v0.1.1-arm64-SO-only`.
+These functions expose read-only build metadata and a basic health check. This version does not implement an in-game overlay, ImGui renderer, process injection, memory editing, anti-cheat bypass, or game-state modification. A shared library alone cannot display a floating Android UI; that requires a host application's supported UI/overlay component and explicit integration.
 
-## Current native functionality
-The current C++ library is a minimal JNI smoke-test implementation that returns its version string. It is not yet the complete in-process overlay/ImGui interface.
-
-The existing Kotlin overlay prototype is Android application code and is not compiled into `libZ.so`. Loading this native library alone through a loader such as JSHook will therefore not create a floating icon or panel. Those native UI and loader-integration components must be implemented separately and tested only in an app/device environment you own or are authorized to assess.
-
-## Scope
-This project does not bypass licensing, anti-cheat, or app protections and does not alter third-party app/game state.
+## Output
+CMake writes the library to `app/src/main/cpp/build/libZ.so` when built locally from the repository root's corresponding native directory. GitHub Actions publishes only that `.so` file.
