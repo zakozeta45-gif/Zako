@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">ZAKO libZ app icon</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#050b20"/><stop offset=".55" stop-color="#101c3c"/><stop offset="1" stop-color="#09071d"/></linearGradient>
+ <linearGradient id="metal" x2="0.9" y2="1"><stop stop-color="#fff"/><stop offset=".24" stop-color="#91b8e8"/><stop offset=".48" stop-color="#202e50"/><stop offset=".72" stop-color="#d8eaff"/><stop offset="1" stop-color="#536c9b"/></linearGradient>
+ <linearGradient id="neon"><stop stop-color="#00d9ff"/><stop offset=".52" stop-color="#477dff"/><stop offset="1" stop-color="#d13cff"/></linearGradient>
+ <linearGradient id="gem" x2="1" y2="1"><stop stop-color="#00eaff"/><stop offset=".5" stop-color="#655cff"/><stop offset="1" stop-color="#ff3bc8"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="10" y="10" width="492" height="492" rx="92" fill="url(#bg)" stroke="url(#neon)" stroke-width="7"/>
+<path d="M74 194 Q20 144 54 77 Q75 130 131 149 L166 184 137 209 102 185 117 235 80 223 56 266 35 237 48 190Z" fill="#152849" stroke="url(#metal)" stroke-width="7"/>
+<path d="M438 194 Q492 144 458 77 Q437 130 381 149 L346 184 375 209 410 185 395 235 432 223 456 266 477 237 464 190Z" fill="#152849" stroke="url(#metal)" stroke-width="7"/>
+<path d="M85 183L143 221 113 250 68 237M427 183L369 221 399 250 444 237" fill="none" stroke="url(#neon)" stroke-width="5" filter="url(#glow)"/>
+<path d="M256 37L276 79 303 91 283 112 256 104 229 112 209 91 236 79Z" fill="#18294b" stroke="url(#metal)" stroke-width="7"/>
+<path d="M256 50L266 82 256 96 246 82Z" fill="url(#gem)" stroke="#d7edff" stroke-width="3"/>
+<path d="M116 139 Q256 105 396 139 L383 174 Q256 151 129 174Z" fill="#111b35" stroke="url(#metal)" stroke-width="7"/>
+<path d="M142 177L370 177 408 215 386 378 256 451 126 378 104 215Z" fill="#091329" stroke="url(#neon)" stroke-width="7"/>
+<path d="M156 202L356 202 378 224 362 356 256 416 150 356 134 224Z" fill="none" stroke="#274f87" stroke-width="3"/>
+<path d="M180 222L329 222 286 263 224 263 180 305 180 222Z" fill="none" stroke="#0bdcff" stroke-width="7" filter="url(#glow)"/>
+<path d="M332 240L332 329 256 378 180 378 225 336 279 336 332 291Z" fill="none" stroke="#9d62ff" stroke-width="7" filter="url(#glow)"/>
+<path d="M202 213L351 213 306 253 245 253 164 332 164 292 229 231 289 231 311 213Z" fill="url(#metal)" stroke="#071126" stroke-width="7" stroke-linejoin="round"/>
+<path d="M310 267L350 267 270 350 192 350 231 311 269 311Z" fill="url(#metal)" stroke="#071126" stroke-width="7" stroke-linejoin="round"/>
+<path d="M256 398L280 428 256 467 232 428Z" fill="#13203e" stroke="url(#metal)" stroke-width="6"/>
+<path d="M256 405L270 429 256 451 242 429Z" fill="url(#gem)" stroke="#d8f5ff" stroke-width="3"/>
+<path d="M64 307L98 291 88 327 116 343M448 307L414 291 424 327 396 343" fill="none" stroke="#18dfff" stroke-width="4" filter="url(#glow)"/>
+<path d="M84 391L116 408 144 400M428 391L396 408 368 400" fill="none" stroke="#a64dff" stroke-width="4" filter="url(#glow)"/>
+</svg>

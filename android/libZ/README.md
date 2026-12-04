@@ -21,3 +21,7 @@ These functions expose read-only build metadata and a basic health check. This v
 
 ## Output
 CMake writes the library to `app/src/main/cpp/build/libZ.so` when built locally from the repository root's corresponding native directory. GitHub Actions publishes only that `.so` file.
+
+
+## Branding
+Official ZAKO libZ visual assets are in [branding/](branding/): the square crest icon and horizontal logo use the crowned metallic Z, wings, and electric cyan/blue/violet palette. See [BRAND.md](branding/BRAND.md) for usage guidance. These assets are separate from the native `libZ.so` build.
